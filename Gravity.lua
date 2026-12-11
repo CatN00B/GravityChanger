@@ -1,27 +1,18 @@
-local HttpService=game:GetService("HttpService")
-
 local WORLD_OFF=nil
 local GRAV_OFF=nil
 
 local function fetchRemote()
-    local ok,ver=pcall(function()
-        return game:HttpGet("https://offsets.imtheo.lol/roblox/version")
+    local ok,raw=pcall(function()
+        return game:HttpGet("https://getvexor.fyi/offsets.cs")
     end)
-    if not ok or not ver or ver=="" then return nil end
-    ver=ver:gsub("%s+","")
-    local url="https://offsets.imtheo.lol/"..ver.."/offsets.json"
-    local ok2,raw=pcall(function()
-        return game:HttpGet(url)
-    end)
-    if not ok2 or not raw or raw=="" then return nil end
-    local ok3,data=pcall(function()
-        return HttpService:JSONDecode(raw)
-    end)
-    if not ok3 or not data then return nil end
-    local offs=data.Offsets
-    if not offs or not offs.Workspace or not offs.World then return nil end
-    local w=offs.Workspace.World
-    local g=offs.World.Gravity
+    if not ok or not raw or raw=="" then return nil end
+    local wsBlock=raw:match("class%s+Workspace%s*{(.-)}")
+    local wBlock=raw:match("class%s+World%s*{(.-)}")
+    if not wsBlock or not wBlock then return nil end
+    local w=wsBlock:match("%f[%w]World%s*=%s*(0x%x+)")
+    local g=wBlock:match("%f[%w]Gravity%s*=%s*(0x%x+)")
+    w=w and tonumber(w)
+    g=g and tonumber(g)
     if not w or not g then return nil end
     return w,g
 end
